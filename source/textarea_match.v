@@ -29,75 +29,46 @@ pub fn get_line_height(ctx &GraphicsContext) int {
 	return ctx.line_height + 2
 }
 
-pub struct Group {
-pub:
-	start int = -1
-	end   int = -1
-}
-
 pub fn make_match(in_col string, keys []string) []string {
-	mut groups := []Group{}
-	mut indx := 0
+	mut res := []string{}
+	mut pos := 0
 
-	for indx != -1 {
-		indxx, keyy := get_nearest_match(keys, in_col, indx)
-
-		group := Group{
-			start: indxx
-			end:   indxx + keyy.len
+	for {
+		indxx, keyy := get_nearest_match(keys, in_col, pos)
+		if indxx == -1 {
+			break
 		}
-
-		indx = indxx + keyy.len
-
-		if group.start > -1 && group.end > -1 {
-			groups << group
+		
+		if indxx > pos || pos == 0 {
+			res << in_col[pos .. indxx]
 		}
+		
+		res << in_col[indxx..(indxx+keyy.len)]
+
+		pos = indxx + keyy.len
 	}
-
-	return make_group(in_col, groups)
+	
+	if pos < in_col.len {
+		res << in_col[pos..]
+	}
+	return if res.len == 0 { [in_col] } else { res }
 }
 
 pub fn get_nearest_match(keys []string, input string, start int) (int, string) {
-	mut low_indx := input.len
+	mut low_idx := input.len
 	mut low_key := ''
 
 	for key in keys {
-		indx := input.index_after(key, start)
-		if indx != none {
-			if indx < low_indx {
-				low_indx = indx
+		if idx := input.index_after(key, start) {
+			if idx < low_idx {
+				low_idx = idx
 				low_key = key
+				if low_idx == start {
+					break
+				}
 			}
 		}
 	}
 
-	if low_key == '' {
-		return -1, ''
-	}
-	return low_indx, low_key
-}
-
-pub fn make_group(input string, groups []Group) []string {
-	mut res := []string{}
-
-	for i in 0 .. groups.len {
-		group := groups[i]
-		if i == 0 {
-			res << input.substr_ni(0, group.start)
-		}
-
-		res << input.substr_ni(group.start, group.end)
-		if i < groups.len - 1 {
-			nxt := groups[i + 1]
-			res << input.substr_ni(group.end, nxt.start)
-		} else {
-			res << input[group.end..input.len]
-		}
-	}
-
-	if res.len == 0 {
-		return [input]
-	}
-
-	return res
+	return if low_key == '' { -1, '' } else { low_idx, low_key }
 }

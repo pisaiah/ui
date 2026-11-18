@@ -200,7 +200,6 @@ fn (mut app App) icon_btn(data []u8) &ui.Button {
 }
 
 fn (mut app App) make_edits_section() {
-	/*
 	mut code_box := ui.Textbox.new(lines: ['module main', '', 'fn main() {', '}'])
 	code_box.set_bounds(0, 0, 175, 100)
 
@@ -221,7 +220,6 @@ fn (mut app App) make_edits_section() {
 		height:   150
 	)
 	app.pane.add_child(edits_title_box)
-	*/
 }
 
 fn (mut app App) make_progress_section() {

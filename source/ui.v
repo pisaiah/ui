@@ -639,7 +639,7 @@ fn (mut app Window) draw_children() {
 		}
 
 			ev := &DrawEvent{
-				target: com
+				target: unsafe { com }
 				ctx:    app.graphics_context
 			}
 

@@ -88,7 +88,6 @@ fn (mut this Textbox) draw_line_numbers(ctx &GraphicsContext, lh int) {
 		y := sy + (i * lh)
 		ctx.gg.draw_text(this.x + 2, y, (i + 1).str(), cfg)
 	}
-	
 }
 
 pub fn invoke_activeline_draw_event(com &Textbox, ctx &GraphicsContext, line int, x int, y int) {
@@ -193,14 +192,6 @@ fn (mut this Textbox) draw(ctx &GraphicsContext) {
 		}
 	}
 
-	/*
-	for i, _ in this.lines {
-		if i == this.caret_y {
-			ly := this.y + (th * i)
-			invoke_activeline_draw_event(this, ctx, i, x, ly)
-		}
-	}
-	*/
 	ly := this.y + (th * this.caret_y)
 	invoke_activeline_draw_event(this, ctx, this.caret_y, x, ly)
 
@@ -314,7 +305,6 @@ fn (mut this Textbox) draw_text(x int, y int, line string, cfg gg.TextCfg, g &Gr
 const tab_string = ' '.repeat(4)
 
 fn tabr() string {
-	// return ' '.repeat(4)
 	return tab_string
 }
 
@@ -347,15 +337,11 @@ fn (mut this Textbox) do_mouse_down(ctx &GraphicsContext, th int) {
 		lv = line.len
 	}
 
-	// if this.sel.x0 == -1 {
 	if this.sel == none {
 		this.sel = Selection{
 			x0: lv
 			y0: cy
 		}
-
-		// this.sel.x0 = lv
-		// this.sel.y0 = cy
 	} else {
 		this.sel.x1 = lv
 		this.sel.y1 = cy
@@ -453,38 +439,36 @@ pub fn (mut this Textbox) delete_current_line() {
 
 // Key Down stuff:
 fn (mut win Window) textbox_key_down(key gg.KeyCode, ev &gg.Event, mut com Textbox) {
-	if com.not_editable {
-		return
-	}
-
-	if !com.is_selected {
+	if com.not_editable || !com.is_selected {
 		return
 	}
 
 	match key {
 		.right {
 			com.caret_x += 1
+			com.sel = none
 		}
 		.left {
 			com.caret_x -= 1
+			com.sel = none
 		}
 		.up {
 			if com.caret_y > 0 {
 				com.caret_y -= 1
 			}
+			com.sel = none
 		}
 		.down {
 			if com.caret_y < com.lines.len - 1 {
 				com.caret_y += 1
 			}
+			com.sel = none
 		}
 		else {
 			win.textbox_key_down_2(key, ev, mut com)
+			com.sel = none
 		}
 	}
-
-	// Clear selection
-	com.sel = none
 }
 
 fn (mut win Window) textbox_key_down_2(key gg.KeyCode, ev &gg.Event, mut com Textbox) {
@@ -495,159 +479,129 @@ fn (mut win Window) textbox_key_down_2(key gg.KeyCode, ev &gg.Event, mut com Tex
 	}
 
 	if key == .f5 {
-		total := win.font_size + com.fs
-		if total >= 28 {
-			com.fs = 0
-			return
-		}
-		com.fs += 2
+		com.fs = if win.font_size + com.fs >= 28 { 0 } else { com.fs + 2 }
 		return
 	}
-
-	if mod == 2 {
-		com.ctrl_down = true
-		com.last_letter = key.str()
-	} else if com.ctrl_down {
-		com.ctrl_down = false
-	}
-
-	if key != .backspace {
-		win.textbox_key_down_typed(key, ev, mut com)
-		return
-	}
-	line := com.lines[com.caret_y]
-
-	com.last_letter = 'backspace'
-	com.sel = none
-
-	// TODO: Remove old
-	if com.before_txtc_event_fn != none {
-		if com.before_txtc_event_fn(mut win, *com) {
-			return
-		}
-	}
-
-	bevnt := invoke_text_change(com, win.graphics_context, 'before_text_change')
-	if bevnt {
-		// 'true' indicates cancel event
-		return
-	}
-
-	if com.caret_x == 0 && com.caret_y == 0 {
-		return
-	}
-
-	if com.caret_x - 1 >= 0 {
-		new_line := line.substr(0, com.caret_x - 1) + line.substr(com.caret_x, line.len)
-		com.lines[com.caret_y] = new_line
-		com.caret_x -= 1
-	} else {
-		// EOL
-		line_text := line
-		com.delete_current_line()
-		com.lines[com.caret_y] = com.lines[com.caret_y] + line_text
-	}
-}
-
-fn (mut win Window) textbox_key_down_typed(key gg.KeyCode, ev &gg.Event, mut com Textbox) {
-	mod := ev.modifiers
-
-	mut enter := is_enter(key)
 
 	if key == .left_shift || key == .right_shift {
 		win.shift_pressed = true
 		return
 	}
 
-	mut letter := ''
-
-	if ev.typ == .char {
-		resu := utf32_to_str(ev.char_code)
-		letter = resu
-		com.last_letter = letter
+	is_ctrl := mod == 2
+	com.ctrl_down = is_ctrl
+	if is_ctrl {
+		com.last_letter = key.str()
 	}
 
-	$if emscripten ? {
-		if ev.typ == .char && ev.char_code == 13 {
-			enter = true
+	// Determine input action before firing before_text_change hooks once
+	is_backspace := key == .backspace || (key == .invalid && ev.char_code == 8)
+	mut enter := is_enter(key)
+	mut letter := ''
+
+	if !is_backspace {
+		if ev.typ == .char {
+			$if emscripten ? {
+				if ev.char_code == 13 {
+					enter = true
+				}
+			}
+			if !enter && ev.char_code != 8 {
+				letter = utf32_to_str(ev.char_code)
+			}
+		} else if key == .tab {
+			letter = '\t'
 		}
 	}
 
-	if key == .tab {
-		letter = '\t'
-		com.last_letter = '\t'
-	}
-
-	if enter {
+	// Set last_letter before hooks so callbacks see the pending key
+	if is_backspace {
+		com.last_letter = 'backspace'
+	} else if enter {
 		com.last_letter = 'enter'
+	} else if letter.len > 0 {
+		com.last_letter = letter
 	}
 
-	// TODO: Remove old
+	// Single unified cancellation check (replaces duplicate checks across functions)
 	if com.before_txtc_event_fn != none {
 		if com.before_txtc_event_fn(mut win, *com) {
 			return
 		}
 	}
-
-	bevnt := invoke_text_change(com, win.graphics_context, 'before_text_change')
-	if bevnt {
-		// 'true' indicates cancel event
+	if invoke_text_change(com, win.graphics_context, 'before_text_change') {
 		return
 	}
 
-	if !enter && mod != 2 {
-		if com.lines.len == 0 {
-			com.lines << ' '
-			com.caret_y = 0
+	// Handle Backspace
+	if is_backspace {
+		if com.lines.len == 0 || (com.caret_x == 0 && com.caret_y == 0) {
+			return
 		}
+		if com.caret_x > 0 {
+			line := com.lines[com.caret_y]
+			cx := if com.caret_x > line.len { line.len } else { com.caret_x }
+			com.lines[com.caret_y] = line[..cx - 1] + line[cx..]
+			com.caret_x = cx - 1
+		} else {
+			// Merge current line onto the end of the previous line
+			line_text := com.lines[com.caret_y]
+			com.delete_current_line()
+			com.lines[com.caret_y] += line_text
+		}
+		invoke_text_change(com, win.graphics_context, 'text_change')
+		return
+	}
 
+	// Ensure at least one line exists before editing
+	if com.lines.len == 0 {
+		com.lines << ''
+		com.caret_y = 0
+		com.caret_x = 0
+	}
+
+	// Handle Enter
+	if enter {
+		current_line := com.lines[com.caret_y]
+		cx := if com.caret_x > current_line.len { current_line.len } else { com.caret_x }
+
+		if cx == current_line.len && current_line.len > 0 {
+			com.caret_y += 1
+			mut tabs := 0
+			for ch in current_line {
+				if ch != `\t` {
+					break
+				}
+				tabs++
+			}
+			com.lines.insert(com.caret_y, if tabs > 0 { '\t'.repeat(tabs) } else { '' })
+			com.caret_x = tabs
+		} else {
+			com.lines[com.caret_y] = current_line[..cx]
+			com.caret_y += 1
+			com.lines.insert(com.caret_y, current_line[cx..])
+			com.caret_x = 0
+		}
+		invoke_text_change(com, win.graphics_context, 'text_change')
+		return
+	}
+
+	// Handle character / tab insertion
+	if letter.len > 0 && !is_ctrl {
 		line := com.lines[com.caret_y]
-
 		if letter.len > 1 {
-			// For extended unicode
 			mut myrunes := line.runes()
-			myrunes.insert(com.caret_x, letter.runes()[0])
+			cx := if com.caret_x > myrunes.len { myrunes.len } else { com.caret_x }
+			myrunes.insert(cx, letter.runes())
 			com.lines[com.caret_y] = myrunes.string()
 			unsafe {
 				myrunes.free()
 			}
 		} else {
-			new_line := line.substr_ni(0, com.caret_x) + letter +
-				line.substr_ni(com.caret_x, line.len)
-			com.lines[com.caret_y] = new_line
+			cx := if com.caret_x > line.len { line.len } else { com.caret_x }
+			com.lines[com.caret_y] = line[..cx] + letter + line[cx..]
 		}
-	}
-
-	if letter.len != 0 {
-		com.last_letter = letter
+		com.caret_x += 1
 		invoke_text_change(com, win.graphics_context, 'text_change')
 	}
-
-	if !enter {
-		if mod != 2 && letter.len > 0 {
-			com.caret_x += 1
-		}
-		return
-	}
-
-	current_line := com.lines[com.caret_y]
-	if com.caret_x == current_line.len && current_line.len > 0 {
-		com.caret_y += 1
-		com.caret_x = 0
-		com.lines.insert(com.caret_y, '')
-		if current_line.starts_with('\t') {
-			tabs := current_line.count('\t')
-			com.lines[com.caret_y] = '\t'.repeat(tabs)
-			com.caret_x = tabs
-		}
-		return
-	}
-	keep_line := current_line.substr(0, com.caret_x)
-	new_line := current_line.substr_ni(com.caret_x, current_line.len)
-	com.lines[com.caret_y] = keep_line
-
-	com.caret_y += 1
-	com.lines.insert(com.caret_y, '')
-	com.lines[com.caret_y] = new_line
-	com.caret_x = 0
 }
