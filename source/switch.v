@@ -177,9 +177,6 @@ fn (this &Switch) draw_text(ctx &GraphicsContext) {
 	})
 }
 
-fn (sw &Switch) draw_circ(o int, g &GraphicsContext) {
-}
-
 pub struct SwitchEvent {
 	ComponentEventGeneric[Switch]
 }

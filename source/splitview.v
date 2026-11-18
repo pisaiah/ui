@@ -136,7 +136,7 @@ fn (mut this SplitView) draw_splitbar(ctx &GraphicsContext, xp int, yp int) {
 	ctx.gg.draw_line_with_config(xp + 2, yp + 5, xp + this.width, yp + 5, dl)
 }
 
-fn (mut this SplitView) do_size(y_pos int, diff int) {
+fn (mut this SplitView) do_size(_ int, diff int) {
 	if !(diff > 8 || diff < -8) {
 		return
 	}

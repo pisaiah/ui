@@ -43,7 +43,7 @@ pub fn (mut this Tree2) add_child(node &TreeNode) {
 	this.children << node
 }
 
-fn (mut this TreeNode) draw(ctx &GraphicsContext) {
+fn (mut this TreeNode) draw(_ &GraphicsContext) {
 	if this.is_mouse_rele {
 		this.is_mouse_rele = false
 	}

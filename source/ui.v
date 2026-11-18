@@ -190,7 +190,7 @@ pub fn window(c &WindowConfig) &Window {
 @[heap; params]
 pub struct WindowConfig {
 pub:
-	font_path       string = default_font()
+	font_path       string
 	font_size       int    = 16
 	ui_mode         bool
 	user_data       voidptr
@@ -225,6 +225,12 @@ pub fn Window.new(cfg &WindowConfig) &Window {
 	sample_count := $if aa ? { 2 } $else { 0 }
 	swap_interval := $if si2 ? { 2 } $else { 1 }
 
+	mut font_path := if cfg.font_path.len > 0 { cfg.font_path } else { font.default() }
+	
+	$if emscripten ? {
+		font_path = 'myfont.ttf'
+	}
+
 	win.gg = gg.new_context(
 		bg_color:      cfg.theme.background
 		width:         cfg.width
@@ -234,7 +240,7 @@ pub fn Window.new(cfg &WindowConfig) &Window {
 		frame_fn:      frame
 		event_fn:      on_event
 		user_data:     win
-		font_path:     cfg.font_path
+		font_path:     font_path
 		font_size:     cfg.font_size
 		ui_mode:       cfg.ui_mode
 		sample_count:  sample_count
@@ -267,7 +273,7 @@ pub fn Window.new(cfg &WindowConfig) &Window {
 	return win
 }
 
-fn (w &Window) on_resize(e &gg.Event, data voidptr) {
+fn (w &Window) on_resize(_ &gg.Event, _ voidptr) {
 	w.invoke_window_resize()
 }
 
@@ -574,6 +580,9 @@ fn (mut app Window) draw() {
 		} else {
 			app.draw_children()
 		}
+
+		
+		// app.draw_children()
 	}
 
 	// Draw Popups last
@@ -629,9 +638,23 @@ fn (mut app Window) draw_children() {
 			bar_drawn = true
 		}
 
-		invoke_draw_event(com, app.graphics_context)
+			ev := &DrawEvent{
+				target: com
+				ctx:    app.graphics_context
+			}
+
+			for f in com.events.event_map['draw'] {
+				f(ev)
+			}
+
+
+		//invoke_draw_event(com, app.graphics_context)
 		com.draw(app.graphics_context)
-		invoke_after_draw_event(com, app.graphics_context)
+		//invoke_after_draw_event(com, app.graphics_context)
+		
+		for f in com.events.event_map['after_draw'] {
+				f(&ev)
+			}
 	}
 
 	if app.show_menu_bar && !bar_drawn {

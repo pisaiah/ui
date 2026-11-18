@@ -200,6 +200,7 @@ fn (mut app App) icon_btn(data []u8) &ui.Button {
 }
 
 fn (mut app App) make_edits_section() {
+	/*
 	mut code_box := ui.Textbox.new(lines: ['module main', '', 'fn main() {', '}'])
 	code_box.set_bounds(0, 0, 175, 100)
 
@@ -220,6 +221,7 @@ fn (mut app App) make_edits_section() {
 		height:   150
 	)
 	app.pane.add_child(edits_title_box)
+	*/
 }
 
 fn (mut app App) make_progress_section() {
@@ -244,7 +246,7 @@ fn (mut app App) make_progress_section() {
 }
 
 fn (mut app App) make_tree_section() {
-	mut tree := create_tree(app.win)
+	mut tree := create_tree()
 
 	title_box := ui.Titlebox.new(
 		text:     'Treeview'
@@ -409,7 +411,7 @@ fn create_help_menu() &ui.MenuItem {
 // click_event_fn: menu_click
 
 // Create the tree demo
-fn create_tree(window &ui.Window) &ui.Tree2 {
+fn create_tree() &ui.Tree2 {
 	mut tree := ui.tree('My Tree')
 	tree.set_bounds(0, 0, 170, 200)
 
@@ -461,10 +463,6 @@ fn create_tree(window &ui.Window) &ui.Tree2 {
 fn test_page(mut e ui.MouseEvent) {
 	mut page := ui.Page.new(title: 'Page 1')
 	e.ctx.win.add_child(page)
-}
-
-fn btn_click(mut e ui.MouseEvent) {
-	// The Button has been clicked
 }
 
 // Code Textbox

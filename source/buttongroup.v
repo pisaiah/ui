@@ -14,18 +14,19 @@ pub fn (mut com ButtonGroup[T]) subscribe_event(val string, f fn (voidptr)) {
 }
 
 @[params]
-pub struct ButtonGroupConfig {
+pub struct ButtonGroupConfig[T] {
 pub:
-	buttons []voidptr
+	buttons []&T
 }
 
-pub fn ButtonGroup.new[T](cfg ButtonGroupConfig) &ButtonGroup[T] {
+pub fn ButtonGroup.new[T](cfg ?[]T) &ButtonGroup[T] {
 	return &ButtonGroup[T]{
-		buttons:  cfg.buttons
+		//buttons:  unsafe { nil }
 		selected: unsafe { nil }
 	}
 }
 
+@[deprecated]
 pub fn buttongroup[T](cfg ButtonGroupConfig) &ButtonGroup[T] {
 	return &ButtonGroup[T]{
 		buttons:  cfg.buttons
@@ -43,7 +44,7 @@ pub fn (mut this ButtonGroup[T]) setup() {
 			for mut btn in this.buttons {
 				btn.is_selected = false
 			}
-
+			
 			mut tar := e.target
 			if mut tar is Button {
 				tar.is_selected = true
@@ -53,7 +54,14 @@ pub fn (mut this ButtonGroup[T]) setup() {
 				this.selected = tar
 			}
 
-			this.invoke_mouse_up(e.target, e.ctx)
+			// this.invoke_mouse_up(e.target, e.ctx)
+			ev := &MouseEvent{
+				target: unsafe { e.target }
+				ctx:    e.ctx
+			}
+			for f in this.events.event_map['mouse_up'] {
+				f(ev)
+			}
 		})
 	}
 }

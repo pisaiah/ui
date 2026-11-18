@@ -153,11 +153,11 @@ enum FrameControlStyle as u8 {
 	icon = 2
 }
 
-fn (mut this InternalFrame) set_controls_style(filled bool, s FrameControlStyle) {
+fn (mut this InternalFrame) set_controls_style(_ bool, s FrameControlStyle) {
 	this.ctrl_sty = u8(s)
 }
 
-fn (mut this InternalFrame) change_controls_style(g &GraphicsContext, filled bool) {
+fn (mut this InternalFrame) change_controls_style(_ &GraphicsContext, filled bool) {
 	txts := ['\uE937', '\uE938', '\uE8BB']
 	for i, mut com in this.controls.children {
 		if mut com is Button {
@@ -224,30 +224,31 @@ fn (mut this InternalFrame) init_controls(g &GraphicsContext) {
 fn btn_max_click(mut e MouseEvent) {
 	// Button -> Panel -> Frame -> DesktopPane
 	// mut frame := e.target.parent.get_parent[&InternalFrame]()
-	mut frame := e.target.get_parent[&Panel]().get_parent[&InternalFrame]()
-	mut desk := frame.parent
+	mut iframe := e.target.get_parent[&Panel]().get_parent[&InternalFrame]()
+	mut desk := iframe.parent
 
 	// TODO: improve this
-	if frame.max {
-		frame.width = frame.pw
-		frame.height = frame.ph
-		frame.max = false
+	if iframe.max {
+		iframe.width = iframe.pw
+		iframe.height = iframe.ph
+		iframe.max = false
 	} else {
-		frame.x = 0
-		frame.y = 0
-		frame.pw = frame.width
-		frame.ph = frame.height
-		frame.width = desk.width
-		frame.height = desk.height
-		frame.max = true
+		iframe.x = 0
+		iframe.y = 0
+		iframe.pw = iframe.width
+		iframe.ph = iframe.height
+		iframe.width = desk.width
+		iframe.height = desk.height
+		iframe.max = true
 	}
 }
 
 fn btn_close_click(mut e MouseEvent) {
-	mut frame := &InternalFrame(e.target.parent.parent)
-	mut desk := frame.parent
+	mut iframe := e.target.get_parent[&Panel]().get_parent[&InternalFrame]()
+	
+	mut desk := iframe.parent
 
-	frame.rem = true
+	iframe.rem = true
 
 	for i, mut kid in desk.children {
 		if mut kid is InternalFrame {

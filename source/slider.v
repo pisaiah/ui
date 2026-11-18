@@ -172,7 +172,7 @@ fn (s &Slider) ocean_theme_test(g &GraphicsContext, x f32, y f32, ro int) {
 	})
 }
 
-fn (s &Slider) draw_hor(g &GraphicsContext, wid f32, thumb_color gg.Color) {
+fn (s &Slider) draw_hor(g &GraphicsContext, wid f32, _ gg.Color) {
 	hei := s.thumb_wid
 	color := s.thumb_color or { g.theme.accent_fill }
 	line_height := s.height / 4
@@ -203,7 +203,7 @@ fn (s &Slider) draw_hor(g &GraphicsContext, wid f32, thumb_color gg.Color) {
 		slider_radius, color)
 }
 
-fn (s &Slider) draw_vert(g &GraphicsContext, wid f32, thumb_color gg.Color) {
+fn (s &Slider) draw_vert(g &GraphicsContext, wid f32, _ gg.Color) {
 	hei := s.thumb_wid
 	color := s.thumb_color or { g.theme.accent_fill }
 	line_width := s.width / 4

@@ -26,10 +26,13 @@ mut:
 	font          int
 	events        &EventManager
 	hidden        bool
-	border        ?Border
 	state         State
 	draw(&GraphicsContext)
 	set_bounds(int, int, int, int)
+}
+
+pub interface Bordered {
+	border        ?Border
 }
 
 pub enum State {
@@ -57,7 +60,7 @@ pub fn (border &AbstractBorder) get_component[T]() &T {
 	return unsafe { &T(border.component) }
 }
 
-fn (border &AbstractBorder) draw(ctx &GraphicsContext) {
+fn (border &AbstractBorder) draw(_ &GraphicsContext) {
 }
 
 pub fn (com &Component) str() string {
@@ -87,7 +90,6 @@ pub mut:
 	font          int
 	events        &EventManager = &EventManager{}
 	hidden        bool
-	border        ?Border
 	state         State = .normal
 }
 
@@ -137,11 +139,11 @@ pub fn (mut this Component_A) add_child(com &Component) {
 }
 
 pub fn (this &Component) get_parent[T]() T {
-	return T(this.parent)
+	return unsafe { T(this.parent) }
 }
 
 pub fn (this &Component_A) get_parent[T]() T {
-	return T(this.parent)
+	return unsafe { T(this.parent) }
 }
 
 pub fn (mut com Component) set_parent(par voidptr) {
@@ -181,7 +183,6 @@ pub fn (mut com Component) draw_with_offset(ctx &GraphicsContext, off_x int, off
 		if !is_point_in {
 			com.reset_state(ctx.win)
 		}
-		// dump('${com.text} ${is_point_in}')
 	}
 
 	invoke_draw_event(com, ctx)

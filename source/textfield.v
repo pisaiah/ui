@@ -116,12 +116,14 @@ fn (mut txf TextField) draw_background(g &GraphicsContext) {
 	}
 }
 
+/*
 fn wasm_cstr(the_string string) &char {
 	return &char(the_string.str)
 }
+*/
 
 // TODO: Improve keyboard on WASM
-fn wasm_keyboard_show(val bool) {
+fn wasm_keyboard_show(_ bool) {
 	/*
 	$if emscripten ? {
 		if val {

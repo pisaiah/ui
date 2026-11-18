@@ -70,27 +70,25 @@ fn (mut this Textbox) draw_line_numbers(ctx &GraphicsContext, lh int) {
 		ctx.theme.button_bg_normal)
 	sy := this.y + 2
 
-	for i, _ in this.lines {
-		y := sy + (i * lh)
-
-		if this.parent != unsafe { nil } {
-			if y < this.parent.y - lh {
-				continue
-			}
-		}
-
-		ctx.gg.draw_text(this.x + 2, y, '${i + 1}', cfg)
-
-		if y > this.y + this.height {
-			break
-		}
-
-		if this.parent != unsafe { nil } {
-			if y > this.parent.y + this.parent.height {
-				break
-			}
-		}
+	has_parent := this.parent != unsafe { nil }
+	
+	// Determine visible vertical bounds
+	min_y := if has_parent { this.parent.y - lh } else { this.y - lh }
+	max_y := if has_parent {
+		int_min(this.y + this.height, this.parent.y + this.parent.height)
+	} else {
+		this.y + this.height
 	}
+
+	// Calculate exact visible line range to skip off-screen iterations
+	start_idx := int_max(0, (min_y - sy) / lh)
+	end_idx := int_min(this.lines.len, ((max_y - sy) / lh) + 2)
+
+	for i := start_idx; i < end_idx; i++ {
+		y := sy + (i * lh)
+		ctx.gg.draw_text(this.x + 2, y, (i + 1).str(), cfg)
+	}
+	
 }
 
 pub fn invoke_activeline_draw_event(com &Textbox, ctx &GraphicsContext, line int, x int, y int) {

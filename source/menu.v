@@ -137,7 +137,7 @@ fn (mut this MenuItem) draw(ctx &GraphicsContext) {
 			this.open = false
 
 			if !isnil(this.parent) {
-				mut par := &MenuItem(this.parent)
+				mut par := this.get_parent[&MenuItem]() // &MenuItem(this.parent)
 				par.open = false
 			}
 		}
@@ -211,7 +211,7 @@ fn (mut this MenuItem) draw_open_contents(ctx &GraphicsContext) {
 	}
 
 	if this.sub > 0 {
-		mut par := &MenuItem(this.parent)
+		mut par := this.get_parent[&MenuItem]()
 		cx += par.open_width
 	}
 
@@ -408,15 +408,6 @@ fn open_about_modal(app &Window) &Modal {
 	about.in_height = 240
 	about.in_width = 1
 
-	mut p := Panel.new(
-		layout: BoxLayout{
-			ori:  1
-			vgap: 16
-		}
-	)
-
-	p.set_pos(15, 0)
-
 	ws := app.gg.window_size()
 	if 370 > ws.width {
 		about.top_off = 20
@@ -437,24 +428,35 @@ fn open_about_modal(app &Window) &Modal {
 		pack: true
 	)
 
-	mut copy := Label.new(
+	mut copr := Label.new(
 		text:    'Copyright © 2021-2026 Isaiah.'
 		pack:    true
 		em_size: .8
 		// .75em = 12px
 	)
-	copy.set_bounds(0, 0, 200, 15)
-
-	p.add_child(title)
-	p.add_child(lbl)
+	copr.set_bounds(0, 0, 200, 15)
 
 	gh := link(
 		text: 'Github'
 		url:  'https://github.com/pisaiah/ui'
 		pack: true
 	)
-	p.add_child(gh)
-	p.add_child(copy)
+
+	mut p := Panel.new(
+		layout: BoxLayout{
+			ori:  1
+			vgap: 16
+		}
+		children: [
+			title,
+			lbl,
+			gh,
+			copr
+		]
+	)
+
+	p.set_pos(15, 0)
+
 
 	about.add_child(p)
 	return about

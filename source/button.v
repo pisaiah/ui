@@ -6,7 +6,7 @@ pub const blank_bg = gg.rgba(0, 0, 1, 0)
 
 //
 // Button - implements Component interface
-pub struct Button {
+pub struct Button implements Bordered {
 	Component_A
 pub mut:
 	icon              int
@@ -21,6 +21,7 @@ pub mut:
 	icon_info         ?ButtonIconInfo
 	font_size         ?int
 	area_filled       ?AreafilledConfig
+	border            ?Border
 }
 
 pub struct AreafilledConfig {

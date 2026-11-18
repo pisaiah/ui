@@ -3,8 +3,6 @@ module iui
 import gg
 import math
 
-const nill = unsafe { nil }
-
 const no_bg = gg.rgba(0, 0, 0, 0)
 
 // Layout
@@ -60,10 +58,6 @@ pub const pos_west = 1
 pub const pos_east = 2
 pub const pos_south = 3
 pub const pos_center = 4
-
-fn is_nil(a voidptr) bool {
-	return isnil(a)
-}
 
 // North
 fn (mut lay BorderLayout) draw_north(ctx &GraphicsContext, x int, y int, w int) int {
@@ -308,14 +302,14 @@ fn (this &FlowLayout) draw_kids(mut panel Panel, ctx &GraphicsContext) {
 		return
 	}
 
-	min_h := panel.children[0].height
+	min_hei := panel.children[0].height
 
 	if panel.width == 0 {
 		panel.width = x - panel.x
 		if panel.height == 0 {
 			panel.height = y - panel.y + (panel.rh + this.vgap)
-			if panel.height < min_h {
-				panel.height = min_h
+			if panel.height < min_hei {
+				panel.height = min_hei
 			}
 		}
 	}
@@ -325,8 +319,8 @@ fn (this &FlowLayout) draw_kids(mut panel Panel, ctx &GraphicsContext) {
 		panel.height = (y - panel.y) + (this.vgap * 2)
 	}
 
-	if panel.height == this.vgap * 2 && min_h > 0 {
-		panel.height = min_h + this.vgap * 2
+	if panel.height == this.vgap * 2 && min_hei > 0 {
+		panel.height = min_hei + this.vgap * 2
 	}
 }
 
@@ -438,8 +432,8 @@ pub mut:
 @[params]
 pub struct CardLayoutConfig {
 pub:
-	hgap int = 0
-	vgap int = 0
+	hgap int // = 0
+	vgap int // = 0
 }
 
 pub fn CardLayout.new(c CardLayoutConfig) CardLayout {
