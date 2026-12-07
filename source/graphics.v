@@ -229,9 +229,9 @@ pub fn (g &GraphicsContext) draw_rounded_rect_filled_top(x f32, y f32, w f32, h 
 
 	if c.a != 255 {
 		// sgl.load_pipeline(g.gg.r.pipeline.alpha)
-		// g.gg.r.load_pipeline(g.gg.pipeline.alpha)
+		g.gg.r.load_pipeline(g.gg.pipeline.alpha)
 	}
-	sgl.c4b(c.r, c.g, c.b, c.a)
+	g.gg.r.c4b(c.r, c.g, c.b, c.a)
 
 	mut new_radius := radius
 	if w >= h && radius > h / 2 {
@@ -259,43 +259,44 @@ pub fn (g &GraphicsContext) draw_rounded_rect_filled_top(x f32, y f32, w f32, h 
 
 	if r != 0 {
 		// left top quarter
-		sgl.begin_triangle_strip()
+		
+		g.gg.r.begin_triangle_strip()
 		for i in 0 .. 31 {
 			rad = f32(math.radians(i * 3))
 			dx = r * math.cosf(rad)
 			dy = r * math.sinf(rad)
-			sgl.v2f(ltx - dx, lty - dy)
-			sgl.v2f(ltx, lty)
+			g.gg.r.v2f(ltx - dx, lty - dy)
+			g.gg.r.v2f(ltx, lty)
 		}
-		sgl.end()
+		g.gg.r.end()
 
 		// right top quarter
-		sgl.begin_triangle_strip()
+		g.gg.r.begin_triangle_strip()
 		for i in 0 .. 31 {
 			rad = f32(math.radians(i * 3))
 			dx = r * math.cosf(rad)
 			dy = r * math.sinf(rad)
-			sgl.v2f(rtx + dx, rty - dy)
-			sgl.v2f(rtx, rty)
+			g.gg.r.v2f(rtx + dx, rty - dy)
+			g.gg.r.v2f(rtx, rty)
 		}
-		sgl.end()
+		g.gg.r.end()
 	}
 
 	// top rectangle
-	sgl.begin_quads()
-	sgl.v2f(ltx, sy)
-	sgl.v2f(rtx, sy)
-	sgl.v2f(rtx, rty)
-	sgl.v2f(ltx, lty)
-	sgl.end()
+	g.gg.r.begin_quads()
+	g.gg.r.v2f(ltx, sy)
+	g.gg.r.v2f(rtx, sy)
+	g.gg.r.v2f(rtx, rty)
+	g.gg.r.v2f(ltx, lty)
+	g.gg.r.end()
 
 	// middle & bottom rectangle
-	sgl.begin_quads()
-	sgl.v2f(sx, lty)
-	sgl.v2f(rtx + r, rty)
-	sgl.v2f(rbx + r, rby + r)
-	sgl.v2f(sx, rby + r)
-	sgl.end()
+	g.gg.r.begin_quads()
+	g.gg.r.v2f(sx, lty)
+	g.gg.r.v2f(rtx + r, rty)
+	g.gg.r.v2f(rbx + r, rby + r)
+	g.gg.r.v2f(sx, rby + r)
+	g.gg.r.end()
 }
 
 pub fn (g &GraphicsContext) draw_corner_rect(x f32, y f32, w f32, h f32, bord gg.Color, bg gg.Color) {

@@ -198,6 +198,7 @@ pub fn (mut tb Tabbox) draw(ctx &GraphicsContext) {
 
 	mut rows := 0
 
+	
 	for i in tb.scroll_i .. tb_keys.len {
 		key := tb_keys[i]
 		mut val := tb.kids[key]

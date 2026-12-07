@@ -572,6 +572,7 @@ fn (mut app Window) draw() {
 
 	// Draw components
 	if app.components.len > 0 {
+		// mut last := app.components.last()
 		mut last := app.components.last()
 		if mut last is Page {
 			invoke_draw_event(last, app.graphics_context)
@@ -627,25 +628,35 @@ fn (mut app Window) draw_children() {
 
 	for mut com in app.components {
 		if mut com is Page {
-			bar_drawn = true
+			//bar_drawn = true
 		}
 
+
+		/*
 		if com.z_index > 100 && app.show_menu_bar && !bar_drawn {
 			mut bar := app.get_bar()
 			if bar != unsafe { nil } {
 				bar.draw(app.graphics_context)
 			}
-			bar_drawn = true
+			// bar_drawn = true
+		}
+		*/
+		
+		$if noevents ? {
+			com.draw(app.graphics_context)
+			continue
 		}
 
-			ev := &DrawEvent{
-				target: unsafe { com }
-				ctx:    app.graphics_context
-			}
-
-			for f in com.events.event_map['draw'] {
-				f(ev)
-			}
+		ev := DrawEvent{
+			target: com
+			ctx:    app.graphics_context
+		}
+			
+		dptr := &ev
+		
+		for f in com.events.event_map['draw'] {
+			f(dptr)
+		}
 
 
 		//invoke_draw_event(com, app.graphics_context)
@@ -653,8 +664,8 @@ fn (mut app Window) draw_children() {
 		//invoke_after_draw_event(com, app.graphics_context)
 		
 		for f in com.events.event_map['after_draw'] {
-				f(&ev)
-			}
+			f(&ev)
+		}
 	}
 
 	if app.show_menu_bar && !bar_drawn {
@@ -678,7 +689,8 @@ pub fn open_url(url string) {
 	url_ := if url.starts_with('http') { url } else { 'http://' + url }
 
 	$if windows {
-		os.execute('cmd.exe /c "start ${url_}"')
+		os.exec(['cmd.exe', '/c', '"start ${url_}"'])
+		// os.execute('cmd.exe /c "start ${url_}"')
 	} $else $if macos {
 		os.execute('open "${url_}"')
 	} $else $if linux {

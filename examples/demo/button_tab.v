@@ -29,7 +29,6 @@ fn (mut app App) make_button_tab() &ui.Panel {
 	mut svg_btn := make_svg_button()
 
 	// Create our inner Panel
-	/*
 	mut p := ui.Panel.new(
 		children: [
 			ui.Button.new(
@@ -51,16 +50,17 @@ fn (mut app App) make_button_tab() &ui.Panel {
 		]
 	)
 
-	*/
 	// Create our outer Panel
-	mut cp := ui.Panel.new(layout: ui.BorderLayout.new())
+	mut cp := ui.Panel.new(
+		layout: ui.BorderLayout.new()
+	)
 
 	/*
 	p_ptr := &ui.Component(p)
-
-	cp.add_child(p_ptr, value: ui.borderlayout_center)
-	cp.add_child(make_code_box('button_tab.v'), value: ui.borderlayout_east)
 	*/
+
+	cp.add_child_with_flag(p, ui.borderlayout_center)
+	// cp.add_child(make_code_box('button_tab.v'), value: ui.borderlayout_east)
 	return cp
 }
 

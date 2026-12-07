@@ -19,9 +19,9 @@ fn (mut app App) make_frame_tab() &ui.Panel {
 	f.add_child(pb)
 	app.dp.add_child(f)
 
-	app.new_frame(4)
-	app.new_frame(5)
-	app.new_frame(6)
+	app.new_frame(0)
+	app.new_frame(1)
+	app.new_frame(2)
 
 	mut p := ui.Panel.new(
 		layout: ui.BorderLayout.new()
@@ -51,7 +51,7 @@ fn (mut app App) make_btns() &ui.Panel {
 }
 
 fn (mut app App) btn_click(e &ui.MouseEvent) {
-	app.new_frame(e.target.text.int() + 4)
+	app.new_frame(e.target.text.int())
 }
 
 fn (mut app App) new_frame(img_id int) {
@@ -76,14 +76,11 @@ fn (mut app App) make_icons() {
 	mut ctx := app.win.graphics_context
 
 	mut arr := [
-		$embed_file('images/bananas_small.png'),
-		$embed_file('images/globe_small.png'),
-		$embed_file('images/package_small.png'),
-		$embed_file('images/soccer_ball_small.png'),
-		$embed_file('images/bananas.png'),
-		$embed_file('images/globe.png'),
-		$embed_file('images/package.png'),
-		$embed_file('images/soccer_ball.png'),
+		$embed_file('images/pizza.png'),
+		$embed_file('images/earth.png'),
+		$embed_file('images/gift-solid.png'),
+		$embed_file('images/football.png'),
+		
 	]
 	for mut f in arr {
 		im1 := app.win.gg.create_image_from_memory(f.data(), f.len) or { panic(err) }
