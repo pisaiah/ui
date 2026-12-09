@@ -446,7 +446,6 @@ pub fn CardLayout.new(c CardLayoutConfig) CardLayout {
 fn (this &CardLayout) draw_kids(mut panel Panel, ctx &GraphicsContext) {
 	mut x := panel.x + this.hgap
 	mut y := panel.y + this.vgap
-	
 
 	for mut child in &panel.children {
 		if child.id == this.selected {
@@ -462,7 +461,6 @@ fn (this &CardLayout) draw_kids(mut panel Panel, ctx &GraphicsContext) {
 	if panel.width == 0 {
 		panel.width = x - panel.x
 	}
-	
 }
 
 pub fn (mut this CardLayout) show(p Panel, id string) {

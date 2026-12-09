@@ -109,7 +109,7 @@ pub fn (mut this Label) pack() {
 pub fn (mut lbl Label) pack_do(ctx &GraphicsContext) {
 	// Set font size
 	ctx.set_cfg(gg.TextCfg{
-		size: lbl.font_size(ctx)
+		size:  lbl.font_size(ctx)
 		// ctx.win.font_size + lbl.size
 		color: ctx.foreground_color()
 		bold:  lbl.bold

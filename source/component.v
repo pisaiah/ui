@@ -32,7 +32,7 @@ mut:
 }
 
 pub interface Bordered {
-	border        ?Border
+	border ?Border
 }
 
 pub enum State {

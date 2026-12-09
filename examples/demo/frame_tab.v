@@ -80,7 +80,6 @@ fn (mut app App) make_icons() {
 		$embed_file('images/earth.png'),
 		$embed_file('images/gift-solid.png'),
 		$embed_file('images/football.png'),
-		
 	]
 	for mut f in arr {
 		im1 := app.win.gg.create_image_from_memory(f.data(), f.len) or { panic(err) }

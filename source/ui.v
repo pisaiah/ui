@@ -5,6 +5,7 @@ import gg
 import time
 import os
 import os.font
+import iui.titlebar
 
 pub const version = '0.30'
 
@@ -191,7 +192,7 @@ pub fn window(c &WindowConfig) &Window {
 pub struct WindowConfig {
 pub:
 	font_path       string
-	font_size       int    = 16
+	font_size       int = 16
 	ui_mode         bool
 	user_data       voidptr
 	title           string
@@ -226,7 +227,7 @@ pub fn Window.new(cfg &WindowConfig) &Window {
 	swap_interval := $if si2 ? { 2 } $else { 1 }
 
 	mut font_path := if cfg.font_path.len > 0 { cfg.font_path } else { font.default() }
-	
+
 	$if emscripten ? {
 		font_path = 'myfont.ttf'
 	}
@@ -331,7 +332,6 @@ pub fn (win &Window) invoke_theme_change_event() {
 	}
 }
 
-/*
 fn C.win_make_borderless(w &Window)
 
 fn C.win_post_control_message(val int)
@@ -342,6 +342,7 @@ fn win_post_control_message(val int) {
 	}
 }
 
+/*
 // v-native-render
 
 fn C.get_hwnd() C.HWND
@@ -360,13 +361,11 @@ fn (win &Window) get_hwnd_2() voidptr {
 */
 
 // Borderless Window support
-/*
 pub fn (win &Window) win32_make_borderless() {
 	$if windows {
-		C.win_make_borderless(win)
+		titlebar.win_make_borderless(win)
 	}
 }
-
 
 pub fn is_custom_titlebar_supported() bool {
 	$if windows {
@@ -374,10 +373,8 @@ pub fn is_custom_titlebar_supported() bool {
 	}
 	return false
 }
-*/
 
 pub fn (mut win Window) draw_window_controls() {
-	/*
 	if !is_custom_titlebar_supported() {
 		return
 	}
@@ -385,65 +382,16 @@ pub fn (mut win Window) draw_window_controls() {
 	g := win.graphics_context
 
 	if win.custom_controls == none {
-		mut p := Panel.new(layout: FlowLayout.new(hgap: 0, vgap: 0))
-
-		mut min := Button.new(icon: -1, text: '\uE937', font_size: 10)
-		mut max := Button.new(icon: -1, text: '\uE938', font_size: 10)
-		mut xxx := Button.new(
-			icon:      -1
-			text:      '\uE8BB'
-			font_size: 10
-			on_click:  fn (e &MouseEvent) {
-				win_post_control_message(0)
-			}
-		)
-
-		min.border_radius = -1
-		max.border_radius = -1
-		xxx.border_radius = -1
-
-		min.font = -1
-		max.font = -1
-		xxx.font = -1
-
-		min.subscribe_event('mouse_up', fn (e &MouseEvent) {
-			win_post_control_message(1)
-		})
-
-		max.subscribe_event('mouse_up', fn (e &MouseEvent) {
-			win_post_control_message(2)
-		})
-
-		min.icon_width = 0
-		min.icon_height = 1
-		max.icon_width = 1
-		max.icon_height = 1
-		xxx.icon_width = 2
-		xxx.icon_height = 1
-
-		min.set_area_filled_state(false, .normal)
-		max.set_area_filled_state(false, .normal)
-		xxx.set_area_filled_state(false, .normal)
-
-		min.set_bounds(0, 0, 40, 30)
-		max.set_bounds(0, 0, 40, 30)
-		xxx.set_bounds(0, 0, 40, 30)
+		mut cp := titlebar.create_window_controls(win)
+		win.custom_controls = WindowControls{
+			p: cp
+		}
 
 		if isnil(win.bar) {
-			win.bar = Menubar.new()
+			win.bar = ui.Menubar.new()
 		}
-
-		p.add_child(min)
-		p.add_child(max)
-		p.add_child(xxx)
-		p.z_index = 900
-		p.set_bounds(g.gg.window_size().width - 121, win.bar.padding / 4, 121, 30)
-
 		if !isnil(win.bar) {
 			win.bar.margin_top = 2
-		}
-		win.custom_controls = WindowControls{
-			p: p
 		}
 	}
 
@@ -475,7 +423,6 @@ pub fn (mut win Window) draw_window_controls() {
 		size:  g.font_size
 		color: title_color
 	})
-	*/
 }
 
 pub fn (win &Window) get_size() gg.Size {
@@ -532,7 +479,6 @@ fn (mut app Window) draw() {
 		app.graphics_context.calculate_line_height()
 	}
 
-	/*
 	$if customtitlebar ? {
 		app.custom_titlebar = true
 	}
@@ -542,9 +488,10 @@ fn (mut app Window) draw() {
 		if !isnil(app.bar) {
 			// app.bar.padding = 12
 		}
-		app.win32_make_borderless()
+		if app.custom_controls == none {
+			app.win32_make_borderless()
+		}
 	}
-	*/
 
 	if app.components.len == 1 {
 		if app.components[0] is Container || app.components[0] is ScrollView
@@ -582,7 +529,6 @@ fn (mut app Window) draw() {
 			app.draw_children()
 		}
 
-		
 		// app.draw_children()
 	}
 
@@ -591,11 +537,9 @@ fn (mut app Window) draw() {
 		pop.draw(app.graphics_context)
 	}
 
-	/*
 	if app.custom_titlebar {
 		app.draw_window_controls()
 	}
-	*/
 
 	if app.tooltip.len != 0 {
 		app.draw_tooltip(app.graphics_context)
@@ -628,9 +572,8 @@ fn (mut app Window) draw_children() {
 
 	for mut com in app.components {
 		if mut com is Page {
-			//bar_drawn = true
+			// bar_drawn = true
 		}
-
 
 		/*
 		if com.z_index > 100 && app.show_menu_bar && !bar_drawn {
@@ -641,7 +584,7 @@ fn (mut app Window) draw_children() {
 			// bar_drawn = true
 		}
 		*/
-		
+
 		$if noevents ? {
 			com.draw(app.graphics_context)
 			continue
@@ -651,18 +594,17 @@ fn (mut app Window) draw_children() {
 			target: com
 			ctx:    app.graphics_context
 		}
-			
+
 		dptr := &ev
-		
+
 		for f in com.events.event_map['draw'] {
 			f(dptr)
 		}
 
-
-		//invoke_draw_event(com, app.graphics_context)
+		// invoke_draw_event(com, app.graphics_context)
 		com.draw(app.graphics_context)
-		//invoke_after_draw_event(com, app.graphics_context)
-		
+		// invoke_after_draw_event(com, app.graphics_context)
+
 		for f in com.events.event_map['after_draw'] {
 			f(&ev)
 		}

@@ -4,8 +4,8 @@ import iui as ui
 import gx
 import rand
 
-const text_colors = [gx.blue, gx.rgb(0, 128, 0), gx.red, gx.rgb(0, 0, 128),
-	gx.rgb(128, 0, 0), gx.rgb(0, 128, 128), gx.black, gx.gray]
+const text_colors = [gx.blue, gx.rgb(0, 128, 0), gx.red, gx.rgb(0, 0, 128), gx.rgb(128, 0, 0),
+	gx.rgb(0, 128, 128), gx.black, gx.gray]
 
 const dark_gray = gx.rgb(192, 192, 192)
 
@@ -239,8 +239,8 @@ fn (mut app App) button_draw_fn(mut e ui.DrawEvent) {
 	// Draw Colored Number
 	e.ctx.draw_text((btn.x + (btn.width / 2)) - size, btn.y + (btn.height / 2) - sizh, btn.text,
 		e.ctx.font, gx.TextCfg{
-		size:  e.ctx.win.font_size * 2
-		color: text_colors[btn.text.int() - 1]
-		bold:  true
-	})
+			size:  e.ctx.win.font_size * 2
+			color: text_colors[btn.text.int() - 1]
+			bold:  true
+		})
 }

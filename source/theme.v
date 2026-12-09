@@ -18,8 +18,8 @@ const dark_accent_fill = gg.rgb(64, 180, 255)
 const dark_accent_fill_second = gg.rgb(60, 170, 230)
 const dark_accent_fill_third = gg.rgb(57, 156, 210)
 
-const included_themes = [theme_default(), theme_dark(), theme_dark_red(),
-	theme_dark_green(), theme_minty(), theme_ocean()]
+const included_themes = [theme_default(), theme_dark(), theme_dark_red(), theme_dark_green(),
+	theme_minty(), theme_ocean()]
 
 // Theme Manager
 pub struct ThemeManager {

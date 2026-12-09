@@ -259,7 +259,7 @@ pub fn (g &GraphicsContext) draw_rounded_rect_filled_top(x f32, y f32, w f32, h 
 
 	if r != 0 {
 		// left top quarter
-		
+
 		g.gg.r.begin_triangle_strip()
 		for i in 0 .. 31 {
 			rad = f32(math.radians(i * 3))

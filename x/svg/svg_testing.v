@@ -234,9 +234,8 @@ fn (mut s Svg) draw_path_gg(g &ui.GraphicsContext, idx int, commands []Command) 
 					return
 				}
 
-				g.gg.draw_cubic_bezier([s.x(last_x), s.y(last_y),
-					s.x(command.args[0]), s.y(command.args[1]),
-					s.x(command.args[2]), s.y(command.args[3]),
+				g.gg.draw_cubic_bezier([s.x(last_x), s.y(last_y), s.x(command.args[0]),
+					s.y(command.args[1]), s.x(command.args[2]), s.y(command.args[3]),
 					s.x(command.args[4]), s.y(command.args[5])], s.color(g, idx))
 
 				last_x = command.args[4]

@@ -71,7 +71,7 @@ fn (mut this Textbox) draw_line_numbers(ctx &GraphicsContext, lh int) {
 	sy := this.y + 2
 
 	has_parent := this.parent != unsafe { nil }
-	
+
 	// Determine visible vertical bounds
 	min_y := if has_parent { this.parent.y - lh } else { this.y - lh }
 	max_y := if has_parent {

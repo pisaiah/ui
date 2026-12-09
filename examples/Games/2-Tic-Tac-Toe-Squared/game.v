@@ -1,7 +1,7 @@
 module main
 
 import iui as ui
-import gx
+import gg
 import rand
 
 @[heap]
@@ -203,7 +203,7 @@ fn draw_win(mut e ui.DrawEvent) {
 
 	mut p := e.target
 
-	cfg := gx.TextCfg{
+	cfg := gg.TextCfg{
 		size: e.target.height
 	}
 
@@ -213,7 +213,7 @@ fn draw_win(mut e ui.DrawEvent) {
 	x := p.x + (p.width / 2) - tw / 2
 	e.ctx.draw_text(x, p.y, txt, e.ctx.font, cfg)
 
-	e.ctx.set_cfg(gx.TextCfg{
+	e.ctx.set_cfg(gg.TextCfg{
 		size: e.ctx.font_size
 	})
 

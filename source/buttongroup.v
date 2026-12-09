@@ -21,7 +21,7 @@ pub:
 
 pub fn ButtonGroup.new[T](cfg ?[]T) &ButtonGroup[T] {
 	return &ButtonGroup[T]{
-		//buttons:  unsafe { nil }
+		// buttons:  unsafe { nil }
 		selected: unsafe { nil }
 	}
 }
@@ -44,7 +44,7 @@ pub fn (mut this ButtonGroup[T]) setup() {
 			for mut btn in this.buttons {
 				btn.is_selected = false
 			}
-			
+
 			mut tar := e.target
 			if mut tar is Button {
 				tar.is_selected = true

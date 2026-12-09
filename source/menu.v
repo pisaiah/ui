@@ -31,10 +31,9 @@ fn (bar &Menubar) get_items_width() int {
 	return x
 }
 
-/*
 // Function for Win32 Immersive Title bar
 @[export: 'myiui_check_for_menuitem']
-fn (mut w Window) check_for_menuitem(x int, y int) int {
+pub fn (mut w Window) check_for_menuitem(x int, y int) int {
 	if isnil(w.bar) {
 		return 0
 	}
@@ -62,7 +61,6 @@ fn (mut w Window) check_for_menuitem(x int, y int) int {
 
 	return 0
 }
-*/
 
 pub fn (mut this Menubar) set_animate(val bool) {
 	this.animate = val
@@ -443,7 +441,7 @@ fn open_about_modal(app &Window) &Modal {
 	)
 
 	mut p := Panel.new(
-		layout: BoxLayout{
+		layout:   BoxLayout{
 			ori:  1
 			vgap: 16
 		}
@@ -451,12 +449,11 @@ fn open_about_modal(app &Window) &Modal {
 			title,
 			lbl,
 			gh,
-			copr
+			copr,
 		]
 	)
 
 	p.set_pos(15, 0)
-
 
 	about.add_child(p)
 	return about

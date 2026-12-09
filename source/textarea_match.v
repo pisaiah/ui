@@ -38,16 +38,16 @@ pub fn make_match(in_col string, keys []string) []string {
 		if indxx == -1 {
 			break
 		}
-		
+
 		if indxx > pos || pos == 0 {
-			res << in_col[pos .. indxx]
+			res << in_col[pos..indxx]
 		}
-		
-		res << in_col[indxx..(indxx+keyy.len)]
+
+		res << in_col[indxx..(indxx + keyy.len)]
 
 		pos = indxx + keyy.len
 	}
-	
+
 	if pos < in_col.len {
 		res << in_col[pos..]
 	}

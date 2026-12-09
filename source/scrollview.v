@@ -36,10 +36,10 @@ pub mut:
 
 pub fn ScrollView.new(c ScrollViewConfig) &ScrollView {
 	mut sv := &ScrollView{
-		x:      if c.bounds != none { c.bounds.x } else { 0 }
-		y:      if c.bounds != none { c.bounds.y } else { 0 }
-		width:  if c.bounds != none { c.bounds.width } else { c.width }
-		height: if c.bounds != none { c.bounds.height } else { c.height }
+		x:           if c.bounds != none { c.bounds.x } else { 0 }
+		y:           if c.bounds != none { c.bounds.y } else { 0 }
+		width:       if c.bounds != none { c.bounds.width } else { c.width }
+		height:      if c.bounds != none { c.bounds.height } else { c.height }
 		// children:    [c.view]
 		increment:   c.increment
 		always_show: c.always_show

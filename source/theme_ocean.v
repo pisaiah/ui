@@ -66,12 +66,12 @@ pub fn ocean_bar_fill_fn(x int, y f32, w int, h f32, hor bool, g &GraphicsContex
 
 pub fn ocean_menubar_fill_fn(x int, y int, w int, h int, g &GraphicsContext) {
 	// g.draw_iconset_image(x, y, w + 1, h, 81, 0, 5, 24, 0)
-	
+
 	draw_ocean_menubar_bg(g.gg, x, y, w, h)
 }
 
 fn draw_ocean_menubar_bg(ctx &gg.Context, x f32, y f32, w f32, h f32) {
-	top_color := gg.rgb(0xFF, 0xFF, 0xFF)    // #FFFFFF (0% top edge)
+	top_color := gg.rgb(0xFF, 0xFF, 0xFF) // #FFFFFF (0% top edge)
 	bottom_color := gg.rgb(0xDA, 0xDA, 0xDA) // #DADADA (100% bottom edge)
 
 	ctx.draw_rect_filled_gradient(x, y, w, h, top_color, bottom_color, bottom_color, top_color)

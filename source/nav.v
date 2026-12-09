@@ -15,7 +15,7 @@ pub mut:
 	collapsed         bool
 	animate           bool = true
 	container_pass_ev bool = true
-	max_child_w       int   
+	max_child_w       int
 }
 
 // TODO: check default WinUI3 value for collapsed.
@@ -75,7 +75,7 @@ pub fn NavPane.new(c NavPaneConfig) &NavPane {
 	})
 
 	np.add_child(collapse_btn)
-	
+
 	if c.children != none {
 		for child in c.children {
 			np.add_child(child)
@@ -250,9 +250,9 @@ pub fn (mut item NavPaneItem) draw(ctx &GraphicsContext) {
 	tx := if item.icon.len != 0 { size + 32 } else { 8 }
 	ctx.draw_text(item.x + tx, item.y + (item.height / 2) - ctx.line_height / 2, item.text,
 		ctx.font, gg.TextCfg{
-		size:  ctx.win.font_size
-		color: ctx.foreground_color()
-	})
+			size:  ctx.win.font_size
+			color: ctx.foreground_color()
+		})
 	/*
 	mcw := item.x + tx + ctx.text_width(item.text) + tx
 	if pp.max_child_w < mcw {

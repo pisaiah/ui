@@ -333,7 +333,7 @@ fn (mut this Button) draw_background(ctx &GraphicsContext) {
 	// has_border := this.border_radius != -1
 	area_filled := this.is_area_filled(mouse_in)
 
-	radius := if ctx.theme.name == 'Ocean' {
+	radius := if ctx.theme.name == 'Ocean' && this.border_radius > 0 {
 		0
 	} else {
 		this.border_radius

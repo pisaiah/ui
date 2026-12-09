@@ -93,10 +93,10 @@ fn draw_wrapped_text(g &ui.GraphicsContext, text string, x int, y int, max_width
 }
 
 // stb_image_write.h binding
-fn C.stbi_write_png_to_func(func voidptr, callback function, pointer,
+fn C.stbi_write_png_to_func(func voidptr, callback function, pointer voidptr,
 	context voidptr,
-	w int, width,
-	h int, height,
+	w int, width int,
+	h int, height int,
 	comp int,
 	data voidptr,
 	stride_in_bytes int) int

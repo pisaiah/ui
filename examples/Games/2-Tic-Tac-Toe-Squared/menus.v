@@ -10,8 +10,8 @@ fn (mut app App) setup_menus() &ui.Menubar {
 	themes := ui.get_all_themes()
 	for theme2 in themes {
 		item := ui.MenuItem.new(
-			text:           theme2.name
-			click_event_fn: theme_click
+			text:     theme2.name
+			click_fn: theme_click
 		)
 		theme_menu.add_child(item)
 	}
@@ -38,9 +38,15 @@ fn (mut app App) setup_menus() &ui.Menubar {
 	return bar
 }
 
-fn theme_click(mut win ui.Window, com ui.MenuItem) {
-	mut theme := ui.theme_by_name(com.text)
-	win.set_theme(theme)
+fn theme_click(mut e ui.MouseEvent) {
+	// mut theme := ui.theme_by_name(com.text)
+	// win.set_theme(theme)
+
+	txt := e.target.text
+
+	mut theme := ui.theme_by_name(txt)
+
+	e.ctx.set_theme(theme)
 }
 
 // About modal

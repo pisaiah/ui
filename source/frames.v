@@ -245,7 +245,7 @@ fn btn_max_click(mut e MouseEvent) {
 
 fn btn_close_click(mut e MouseEvent) {
 	mut iframe := e.target.get_parent[&Panel]().get_parent[&InternalFrame]()
-	
+
 	mut desk := iframe.parent
 
 	iframe.rem = true
